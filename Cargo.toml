@@ -15,7 +15,7 @@ exclude = [".github/", "docs/"]
 
 [dev-dependencies]
 evenbench = "1"
-lru = "0.18"
+lru = "0.19"
 proptest = "1"
 
 [[bench]]
