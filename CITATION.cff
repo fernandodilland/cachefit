@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+title: cachefit
+abstract: "What size should your cache be? The exact hit ratio of an LRU cache for every size at once, from the keys that you ask for"
+type: software
+authors:
+  - given-names: Fernando
+    family-names: Dilland
+    website: https://fernandodilland.com
+repository-code: https://github.com/fernandodilland/cachefit
+license: MIT
+version: 1.0.0
+date-released: "2026-12-29"
