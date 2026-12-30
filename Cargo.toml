@@ -1,6 +1,6 @@
 [package]
 name = "cachefit"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 rust-version = "1.88"
 description = "What size should your cache be? The exact hit ratio of an LRU cache for every size at once, from the keys that you ask for"
