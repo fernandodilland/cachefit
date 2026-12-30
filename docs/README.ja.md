@@ -7,6 +7,7 @@
 [![crates.io downloads](https://img.shields.io/crates/d/cachefit?style=social&logo=rust)](https://crates.io/crates/cachefit)
 [![docs.rs](https://img.shields.io/docsrs/cachefit?style=social&logo=docsdotrs)](https://docs.rs/cachefit)
 [![CI](https://img.shields.io/github/actions/workflow/status/fernandodilland/cachefit/ci.yml?style=social&logo=githubactions&label=CI)](https://github.com/fernandodilland/cachefit/actions/workflows/ci.yml)
+[![Paper](https://img.shields.io/badge/paper-10.5281%2Fzenodo.25804663-blue?style=social&logo=doi)](https://doi.org/10.5281/zenodo.25804663)
 
 キャッシュはどのくらいの大きさにすべきでしょうか。要求するキーの記録から、LRU キャッシュの正確なヒット率を、あらゆるサイズについて一度に求めます。
 
@@ -77,12 +78,19 @@ let best = curve.points().chain([(0, 0)]).min_by(|a, b| cost(*a).total_cmp(&cost
 assert_eq!(best, Some((3, 3)));
 ```
 
+## 論文
+
+ヒット数が正確であることの証明と、一部のキーだけから推定したときの誤差の上限は、[Fernando Dilland](https://orcid.org/0009-0009-4639-2082) のプレプリント ["An Error Bound for Sampled Miss-Ratio Curves of LRU Caches"](https://doi.org/10.5281/zenodo.25804663)（2026 年、英語）にまとめてあります。
+
+論文またはこのクレートを引用するときは、[CITATION.cff](../CITATION.cff) を使ってください。
+
 ## 使う前に
 
 - **正確なのは LRU に対してだけです。** `moka` が既定で使う TinyLFU など、ほかの方式は異なるエントリを残します。その場合は目安になります。
 - **数えるのはバイト数ではなくエントリ数です**。エントリは時間で期限切れになりません。プログラムがエントリを無効化したら `remove` を呼び出してください。
 - **実際のアクセスを使ってください**。順序どおりに、十分な量が必要です。夜の数分間では、昼に何が起きるかはわかりません。
-- **計測のためのものです。** 異なるキーをすべて保持します。`u64` のキーでは 1 つにつき 25～50 バイトが追加で必要で、キーが大きいほど増えます。長いキーの場合は、そのハッシュを渡してください。
+- **計測のためのものです。** 異なるキーをすべて保持します。`u64` のキーでは、キー自体を含めて 1 つにつき 28～48 バイト、テーブルが大きくなる間は最大 59 バイトが必要で、キーが大きいほど増えます。長いキーの場合は、そのハッシュを渡してください。
+- **何百万ものキーを取り除くと遅くなります**。テーブルが縮まないためです。1,000 万個を取り除いた後に 100 個のキーを使うと、1 回のアクセスに 28 ns ではなく 1.6 µs かかりました。ヒット数は正確なままです。
 - **スレッド間では共有されません。** `Mutex` で包むか、キーを記録して後で読み込ませてください。
 
 ## コスト

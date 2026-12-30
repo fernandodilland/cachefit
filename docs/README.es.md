@@ -7,6 +7,7 @@
 [![crates.io downloads](https://img.shields.io/crates/d/cachefit?style=social&logo=rust)](https://crates.io/crates/cachefit)
 [![docs.rs](https://img.shields.io/docsrs/cachefit?style=social&logo=docsdotrs)](https://docs.rs/cachefit)
 [![CI](https://img.shields.io/github/actions/workflow/status/fernandodilland/cachefit/ci.yml?style=social&logo=githubactions&label=CI)](https://github.com/fernandodilland/cachefit/actions/workflows/ci.yml)
+[![Paper](https://img.shields.io/badge/paper-10.5281%2Fzenodo.25804663-blue?style=social&logo=doi)](https://doi.org/10.5281/zenodo.25804663)
 
 ¿De qué tamaño debe ser tu caché? La tasa de aciertos exacta de una caché LRU para todos
 los tamaños a la vez, a partir de las claves que pides.
@@ -80,6 +81,14 @@ let best = curve.points().chain([(0, 0)]).min_by(|a, b| cost(*a).total_cmp(&cost
 assert_eq!(best, Some((3, 3)));
 ```
 
+## Artículo
+
+La demostración de que los aciertos son exactos y un límite para el error cuando se estiman
+con solo una parte de las claves están en un preprint de
+[Fernando Dilland](https://orcid.org/0009-0009-4639-2082): ["An Error Bound for Sampled Miss-Ratio Curves of LRU Caches"](https://doi.org/10.5281/zenodo.25804663), 2026 (en inglés).
+
+Para citar el artículo o esta librería, usa [CITATION.cff](../CITATION.cff).
+
 ## Antes de usarla
 
 - **Es exacta para LRU, y solo para LRU.** Otras políticas, como la TinyLFU que `moka` usa
@@ -88,8 +97,12 @@ assert_eq!(best, Some((3, 3)));
   cuando tu programa invalide una.
 - **Usa accesos reales**, en su orden y en cantidad suficiente. Unos minutos de la noche
   no dicen lo que pasa a mediodía.
-- **Es para medir.** Guarda cada clave distinta. Con claves `u64`, son entre 25 y 50 bytes
-  más por cada una, y más con claves más grandes. Si son largas, dale un hash de ellas.
+- **Es para medir.** Guarda cada clave distinta. Con claves `u64`, son entre 28 y 48
+  bytes por cada una, contando la clave, y hasta 59 mientras la tabla crece. Con claves
+  más grandes son más: si son largas, dale un hash de ellas.
+- **Si quitas millones de claves, se vuelve más lenta**, porque su tabla no se encoge.
+  Con 100 claves, después de quitar diez millones, cada acceso tardó 1.6 µs en vez de 28
+  ns. Los aciertos siguen siendo exactos.
 - **No se comparte entre hilos.** Ponla detrás de un `Mutex`, o registra las claves y
   léelas después.
 

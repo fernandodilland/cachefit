@@ -7,6 +7,7 @@
 [![crates.io downloads](https://img.shields.io/crates/d/cachefit?style=social&logo=rust)](https://crates.io/crates/cachefit)
 [![docs.rs](https://img.shields.io/docsrs/cachefit?style=social&logo=docsdotrs)](https://docs.rs/cachefit)
 [![CI](https://img.shields.io/github/actions/workflow/status/fernandodilland/cachefit/ci.yml?style=social&logo=githubactions&label=CI)](https://github.com/fernandodilland/cachefit/actions/workflows/ci.yml)
+[![Paper](https://img.shields.io/badge/paper-10.5281%2Fzenodo.25804663-blue?style=social&logo=doi)](https://doi.org/10.5281/zenodo.25804663)
 
 What size should your cache be? The exact hit ratio of an LRU cache for every size at
 once, from the keys that you ask for.
@@ -80,6 +81,14 @@ let best = curve.points().chain([(0, 0)]).min_by(|a, b| cost(*a).total_cmp(&cost
 assert_eq!(best, Some((3, 3)));
 ```
 
+## Paper
+
+The proof that the hits are exact, and a bound on the error when they are estimated from
+only some of the keys, are in a preprint by
+[Fernando Dilland](https://orcid.org/0009-0009-4639-2082): ["An Error Bound for Sampled Miss-Ratio Curves of LRU Caches"](https://doi.org/10.5281/zenodo.25804663), 2026.
+
+To cite the paper or this crate, use [CITATION.cff](CITATION.cff).
+
 ## Before you use it
 
 - **It is exact for LRU, and only for LRU.** Other policies, such as the TinyLFU that
@@ -88,9 +97,12 @@ assert_eq!(best, Some((3, 3)));
   when your program invalidates one.
 - **Use real accesses**, in their order and enough of them. A few minutes of the night do
   not say what happens at noon.
-- **It is for measuring.** It stores every different key. With `u64` keys, that is between
-  25 and 50 more bytes for each one, and more with larger keys. If they are long, give it
-  a hash of them.
+- **It is for measuring.** It stores every different key. With `u64` keys, that is
+  between 28 and 48 bytes for each one, with the key, and up to 59 while the table
+  grows. With larger keys, it is more: if they are long, give it a hash of them.
+- **If you remove millions of keys, it gets slower**, because its table does not shrink.
+  With 100 keys, after removing ten million, each access took 1.6 µs instead of 28 ns.
+  The hits are still exact.
 - **It is not shared between threads.** Put it behind a `Mutex`, or record the keys and
   read them later.
 

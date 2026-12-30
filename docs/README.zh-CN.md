@@ -7,6 +7,7 @@
 [![crates.io downloads](https://img.shields.io/crates/d/cachefit?style=social&logo=rust)](https://crates.io/crates/cachefit)
 [![docs.rs](https://img.shields.io/docsrs/cachefit?style=social&logo=docsdotrs)](https://docs.rs/cachefit)
 [![CI](https://img.shields.io/github/actions/workflow/status/fernandodilland/cachefit/ci.yml?style=social&logo=githubactions&label=CI)](https://github.com/fernandodilland/cachefit/actions/workflows/ci.yml)
+[![Paper](https://img.shields.io/badge/paper-10.5281%2Fzenodo.25804663-blue?style=social&logo=doi)](https://doi.org/10.5281/zenodo.25804663)
 
 你的缓存应该多大？根据你请求的键，一次算出 LRU 缓存在所有容量下的精确命中率。
 
@@ -77,12 +78,19 @@ let best = curve.points().chain([(0, 0)]).min_by(|a, b| cost(*a).total_cmp(&cost
 assert_eq!(best, Some((3, 3)));
 ```
 
+## 论文
+
+命中数精确无误的证明，以及只用一部分键来估计时的误差上界，见 [Fernando Dilland](https://orcid.org/0009-0009-4639-2082) 的预印本 ["An Error Bound for Sampled Miss-Ratio Curves of LRU Caches"](https://doi.org/10.5281/zenodo.25804663)（2026 年，英文）。
+
+引用论文或这个 crate 时，请使用 [CITATION.cff](../CITATION.cff)。
+
 ## 使用之前
 
 - **它对 LRU 是精确的，而且只对 LRU 精确。** 其他策略，例如 `moka` 默认使用的 TinyLFU，会保留不同的条目。对它们来说，结果仅供参考。
 - **它统计的是条目数，而不是字节数**，而且条目不会随时间过期。当你的程序使某个条目失效时，请调用 `remove`。
 - **使用真实的访问记录**，保持原有顺序，并且数量要足够。夜里的几分钟说明不了中午的情况。
-- **它是用来测量的。** 它会保存每个不同的键。使用 `u64` 键时，每个键额外占用 25 到 50 字节，键越大占用越多。如果键很长，请传入它们的哈希值。
+- **它是用来测量的。** 它会保存每个不同的键。使用 `u64` 键时，每个键占用 28 到 48 字节（包括键本身），表增长期间最多 59 字节，键越大占用越多。如果键很长，请传入它们的哈希值。
+- **移除数百万个键之后，它会变慢**，因为它的表不会缩小。移除一千万个键之后，只用 100 个键时，每次访问需要 1.6 µs，而不是 28 ns。命中数仍然精确。
 - **它不在线程之间共享。** 请把它放在 `Mutex` 中，或者先记录键，之后再读取。
 
 ## 开销

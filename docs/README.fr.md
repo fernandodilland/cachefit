@@ -7,6 +7,7 @@
 [![crates.io downloads](https://img.shields.io/crates/d/cachefit?style=social&logo=rust)](https://crates.io/crates/cachefit)
 [![docs.rs](https://img.shields.io/docsrs/cachefit?style=social&logo=docsdotrs)](https://docs.rs/cachefit)
 [![CI](https://img.shields.io/github/actions/workflow/status/fernandodilland/cachefit/ci.yml?style=social&logo=githubactions&label=CI)](https://github.com/fernandodilland/cachefit/actions/workflows/ci.yml)
+[![Paper](https://img.shields.io/badge/paper-10.5281%2Fzenodo.25804663-blue?style=social&logo=doi)](https://doi.org/10.5281/zenodo.25804663)
 
 Quelle taille doit avoir votre cache ? Le taux de succès exact d'un cache LRU pour toutes les
 tailles à la fois, à partir des clés que vous demandez.
@@ -81,6 +82,14 @@ let best = curve.points().chain([(0, 0)]).min_by(|a, b| cost(*a).total_cmp(&cost
 assert_eq!(best, Some((3, 3)));
 ```
 
+## Article
+
+La démonstration que les succès sont exacts et une borne de l'erreur quand on les estime
+avec une partie des clés seulement se trouvent dans une prépublication de
+[Fernando Dilland](https://orcid.org/0009-0009-4639-2082) : ["An Error Bound for Sampled Miss-Ratio Curves of LRU Caches"](https://doi.org/10.5281/zenodo.25804663), 2026 (en anglais).
+
+Pour citer l'article ou ce crate, utilisez [CITATION.cff](../CITATION.cff).
+
 ## Avant de l'utiliser
 
 - **Il est exact pour LRU, et seulement pour LRU.** D'autres politiques, comme TinyLFU que
@@ -89,9 +98,13 @@ assert_eq!(best, Some((3, 3)));
   Appelez `remove` quand votre programme en invalide une.
 - **Utilisez des accès réels**, dans leur ordre et en nombre suffisant. Quelques minutes de
   la nuit ne disent pas ce qui se passe à midi.
-- **Il sert à mesurer.** Il conserve chaque clé différente. Avec des clés `u64`, c'est entre
-  25 et 50 octets de plus pour chacune, et davantage avec des clés plus grandes. Si elles
-  sont longues, donnez-lui un hash de celles-ci.
+- **Il sert à mesurer.** Il conserve chaque clé différente. Avec des clés `u64`, c'est
+  entre 28 et 48 octets pour chacune, clé comprise, et jusqu'à 59 pendant que la table
+  grandit. Avec des clés plus grandes, c'est davantage : si elles sont longues,
+  donnez-lui un hash de celles-ci.
+- **Si vous retirez des millions de clés, il devient plus lent**, car sa table ne
+  rétrécit pas. Avec 100 clés, après en avoir retiré dix millions, chaque accès a pris
+  1,6 µs au lieu de 28 ns. Les succès restent exacts.
 - **Il n'est pas partagé entre threads.** Placez-le derrière un `Mutex`, ou enregistrez les
   clés et lisez-les plus tard.
 

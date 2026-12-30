@@ -7,6 +7,7 @@
 [![crates.io downloads](https://img.shields.io/crates/d/cachefit?style=social&logo=rust)](https://crates.io/crates/cachefit)
 [![docs.rs](https://img.shields.io/docsrs/cachefit?style=social&logo=docsdotrs)](https://docs.rs/cachefit)
 [![CI](https://img.shields.io/github/actions/workflow/status/fernandodilland/cachefit/ci.yml?style=social&logo=githubactions&label=CI)](https://github.com/fernandodilland/cachefit/actions/workflows/ci.yml)
+[![Paper](https://img.shields.io/badge/paper-10.5281%2Fzenodo.25804663-blue?style=social&logo=doi)](https://doi.org/10.5281/zenodo.25804663)
 
 Wie groß sollte dein Cache sein? Die exakte Trefferquote eines LRU-Caches für alle Größen auf
 einmal, anhand der Schlüssel, die du abfragst.
@@ -82,6 +83,14 @@ let best = curve.points().chain([(0, 0)]).min_by(|a, b| cost(*a).total_cmp(&cost
 assert_eq!(best, Some((3, 3)));
 ```
 
+## Artikel
+
+Der Beweis, dass die Treffer exakt sind, und eine Schranke für den Fehler, wenn man sie nur
+aus einem Teil der Schlüssel schätzt, stehen in einem Preprint von
+[Fernando Dilland](https://orcid.org/0009-0009-4639-2082): ["An Error Bound for Sampled Miss-Ratio Curves of LRU Caches"](https://doi.org/10.5281/zenodo.25804663), 2026 (auf Englisch).
+
+Um den Artikel oder dieses Crate zu zitieren, verwende [CITATION.cff](../CITATION.cff).
+
 ## Bevor du es verwendest
 
 - **Es ist exakt für LRU, und nur für LRU.** Andere Strategien, wie TinyLFU, das `moka`
@@ -90,9 +99,13 @@ assert_eq!(best, Some((3, 3)));
   `remove` auf, wenn dein Programm einen ungültig macht.
 - **Nimm echte Zugriffe**, in ihrer Reihenfolge und in ausreichender Zahl. Ein paar Minuten
   in der Nacht sagen nicht, was mittags geschieht.
-- **Es ist zum Messen da.** Es speichert jeden verschiedenen Schlüssel. Bei `u64`-Schlüsseln
-  sind das jeweils zwischen 25 und 50 Bytes zusätzlich, und mehr bei größeren Schlüsseln.
-  Sind sie lang, gib ihm einen Hash davon.
+- **Es ist zum Messen da.** Es speichert jeden verschiedenen Schlüssel. Bei
+  `u64`-Schlüsseln sind das jeweils zwischen 28 und 48 Bytes, samt Schlüssel, und bis zu
+  59, während die Tabelle wächst. Bei größeren Schlüsseln ist es mehr: Sind sie lang,
+  gib ihm einen Hash davon.
+- **Wenn du Millionen von Schlüsseln entfernst, wird es langsamer**, weil seine Tabelle
+  nicht schrumpft. Mit 100 Schlüsseln, nach dem Entfernen von zehn Millionen, dauerte
+  jeder Zugriff 1,6 µs statt 28 ns. Die Treffer bleiben exakt.
 - **Es wird nicht zwischen Threads geteilt.** Setze es hinter einen `Mutex`, oder zeichne die
   Schlüssel auf und lies sie später.
 

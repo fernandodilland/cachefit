@@ -7,6 +7,7 @@
 [![crates.io downloads](https://img.shields.io/crates/d/cachefit?style=social&logo=rust)](https://crates.io/crates/cachefit)
 [![docs.rs](https://img.shields.io/docsrs/cachefit?style=social&logo=docsdotrs)](https://docs.rs/cachefit)
 [![CI](https://img.shields.io/github/actions/workflow/status/fernandodilland/cachefit/ci.yml?style=social&logo=githubactions&label=CI)](https://github.com/fernandodilland/cachefit/actions/workflows/ci.yml)
+[![Paper](https://img.shields.io/badge/paper-10.5281%2Fzenodo.25804663-blue?style=social&logo=doi)](https://doi.org/10.5281/zenodo.25804663)
 
 Que tamanho o seu cache deve ter? A taxa de acertos exata de um cache LRU para todos os
 tamanhos de uma vez, a partir das chaves que você pede.
@@ -80,6 +81,14 @@ let best = curve.points().chain([(0, 0)]).min_by(|a, b| cost(*a).total_cmp(&cost
 assert_eq!(best, Some((3, 3)));
 ```
 
+## Artigo
+
+A demonstração de que os acertos são exatos e um limite para o erro quando eles são
+estimados com apenas uma parte das chaves estão em um preprint de
+[Fernando Dilland](https://orcid.org/0009-0009-4639-2082): ["An Error Bound for Sampled Miss-Ratio Curves of LRU Caches"](https://doi.org/10.5281/zenodo.25804663), 2026 (em inglês).
+
+Para citar o artigo ou este crate, use [CITATION.cff](../CITATION.cff).
+
 ## Antes de usar
 
 - **É exato para LRU, e só para LRU.** Outras políticas, como a TinyLFU que o `moka` usa por
@@ -88,8 +97,12 @@ assert_eq!(best, Some((3, 3)));
   quando o seu programa invalidar uma.
 - **Use acessos reais**, na ordem deles e em quantidade suficiente. Alguns minutos da noite
   não dizem o que acontece ao meio-dia.
-- **É para medir.** Guarda cada chave diferente. Com chaves `u64`, são entre 25 e 50 bytes a
-  mais para cada uma, e mais com chaves maiores. Se forem longas, dê a ele um hash delas.
+- **É para medir.** Guarda cada chave diferente. Com chaves `u64`, são entre 28 e 48
+  bytes para cada uma, contando a chave, e até 59 enquanto a tabela cresce. Com chaves
+  maiores, são mais: se forem longas, dê a ele um hash delas.
+- **Se você remover milhões de chaves, ele fica mais lento**, porque a sua tabela não
+  encolhe. Com 100 chaves, depois de remover dez milhões, cada acesso levou 1,6 µs em
+  vez de 28 ns. Os acertos continuam exatos.
 - **Não é compartilhado entre threads.** Coloque-o atrás de um `Mutex`, ou registre as
   chaves e leia-as depois.
 
