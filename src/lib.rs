@@ -42,9 +42,9 @@ use std::{
 /// The hits of an LRU cache as a function of its capacity.
 ///
 /// It is exact for a cache that counts entries, not bytes, and where they do not expire
-/// with time. Each different key is stored once. With `u64` keys, that is between 25 and 50
-/// more bytes for each one, and more with larger keys. If they are long, give it a hash of
-/// them.
+/// with time. Each different key is stored once. With `u64` keys, that is between 28 and 48
+/// bytes for each one, with the key, and up to 59 while the table grows. With larger keys, it
+/// is more: if they are long, give it a hash of them.
 #[derive(Clone)]
 pub struct LruCurve<K, S = RandomState> {
     /// When each key was last used, as a place in `uses`.

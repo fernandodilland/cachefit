@@ -12,7 +12,7 @@ to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- The README has the memory for each key as measured, and says that removing millions of keys makes it slower.
+- The README and the documentation have the memory for each key as measured. The README also says that removing millions of keys makes it slower.
 
 ## [1.0.0] - 2026-12-29
 
